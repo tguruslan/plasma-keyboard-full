@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-azerty",
                 "Name": "AZERTY"
+            },
+            {
+                "File": "Azerty.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-azerty",
+                "Name": "AZERTY (Full Desktop)"
             }
         ],
         "Locales": [

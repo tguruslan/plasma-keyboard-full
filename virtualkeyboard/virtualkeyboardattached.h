@@ -7,6 +7,7 @@
 #pragma once
 
 #include <QObject>
+#include <QQuickItem>
 #include <qqmlintegration.h>
 
 class InputEngine;
@@ -45,6 +46,7 @@ public:
     QObject *flickPreviewPopup() const;
     QObject *languagePopup() const;
     QObject *inputMethodConnection() const;
+    Q_INVOKABLE void stackBefore(QQuickItem *item, QQuickItem *sibling) const;
 
 Q_SIGNALS:
     void contextChanged();

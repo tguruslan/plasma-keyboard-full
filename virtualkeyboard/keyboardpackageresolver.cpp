@@ -81,6 +81,12 @@ QUrl KeyboardPackageResolver::layoutUrl(const QString &layoutId) const
     return QUrl::fromLocalFile(path);
 }
 
+bool KeyboardPackageResolver::usesFullDesktopExtension(const QString &layoutId) const
+{
+    const auto *layout = findLayout(layoutId);
+    return layout && layout->layoutDefinition.value(u"FullDesktopExtension"_s).toBool();
+}
+
 void KeyboardPackageResolver::rebuildIndex()
 {
     QList<KeyboardLayoutMetadata::Layout> layouts = KeyboardLayoutMetadata::keyboardLayouts();

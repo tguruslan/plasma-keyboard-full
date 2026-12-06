@@ -44,6 +44,17 @@
                 "Name": "Ћирилица"
             },
             {
+                "File": "Cyrillic.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-cyrillic",
+                "Name": "Ћирилица (Full Desktop)"
+            },
+            {
                 "File": "Latin.qml",
                 "FormFactors": [
                     "phone",
@@ -52,6 +63,17 @@
                 ],
                 "Id": "mobile-latin",
                 "Name": "Latinica"
+            },
+            {
+                "File": "Latin.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-latin",
+                "Name": "Latinica (Full Desktop)"
             }
         ],
         "Locales": [

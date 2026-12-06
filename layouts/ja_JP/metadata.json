@@ -31,6 +31,16 @@
     "X-Plasma-Keyboard": {
         "KeyboardLayouts": [
             {
+                "File": "FullRomaji.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "Id": "desktop-full-qwerty",
+                "Name": "ローマ字（フルサイズ）"
+            },
+            {
                 "File": "Romaji.qml",
                 "FormFactors": [
                     "phone",
@@ -57,14 +67,6 @@
                 ],
                 "Id": "desktop-qwerty",
                 "Name": "ローマ字（PC）"
-            },
-            {
-                "File": "FullRomaji.qml",
-                "FormFactors": [
-                    "desktop"
-                ],
-                "Id": "desktop-full-qwerty",
-                "Name": "ローマ字（フルサイズ）"
             }
         ],
         "Locales": [

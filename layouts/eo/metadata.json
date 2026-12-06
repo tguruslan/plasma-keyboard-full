@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-esperanto",
                 "Name": "Esperanto"
+            },
+            {
+                "File": "Esperanto.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-esperanto",
+                "Name": "Esperanto (Full Desktop)"
             }
         ],
         "Locales": [

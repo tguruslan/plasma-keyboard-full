@@ -70,6 +70,31 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
+            id: showFunctionRowEnabled
+            Kirigami.FormData.label: i18n("Extended keys (desktop layouts):")
+            text: i18n("Show function row (Fn, F1–F12)")
+
+            checked: kcm.plasmaKeyboardSettings.showFunctionRow
+            onCheckedChanged: kcm.plasmaKeyboardSettings.showFunctionRow = checked
+        }
+
+        QQC2.CheckBox {
+            id: showArrowKeysEnabled
+            text: i18n("Show arrow keys")
+
+            checked: kcm.plasmaKeyboardSettings.showArrowKeys
+            onCheckedChanged: kcm.plasmaKeyboardSettings.showArrowKeys = checked
+        }
+
+        QQC2.CheckBox {
+            id: showModifierKeysEnabled
+            text: i18n("Show modifier keys (Ctrl, Alt, Meta, Fn)")
+
+            checked: kcm.plasmaKeyboardSettings.showModifierKeys
+            onCheckedChanged: kcm.plasmaKeyboardSettings.showModifierKeys = checked
+        }
+
+        QQC2.CheckBox {
             id: diacriticsCheckbox
             Kirigami.FormData.label: i18n("Alternate characters:")
             text: i18n("Show popup when holding a key")

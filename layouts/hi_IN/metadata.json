@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-devanagari",
                 "Name": "देवनागरी"
+            },
+            {
+                "File": "Devanagari.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-devanagari",
+                "Name": "देवनागरी (Full Desktop)"
             }
         ],
         "Locales": [

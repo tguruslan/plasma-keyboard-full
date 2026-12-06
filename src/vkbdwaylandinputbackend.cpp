@@ -5,6 +5,7 @@
 */
 
 #include "vkbdwaylandinputbackend.h"
+#include "keycodes.h"
 
 VkbdWaylandInputBackend::VkbdWaylandInputBackend(QObject *parent)
     : InputBackend(parent)
@@ -60,6 +61,11 @@ bool VkbdWaylandInputBackend::sendKeyClick(int key)
 
 bool VkbdWaylandInputBackend::sendKeyPressed(int key, bool pressed)
 {
+    if (key == KeyCodes::KeyFn) {
+        setKeyPressed(key, pressed);
+        return true;
+    }
+
     bool handled = false;
     Q_EMIT keyPressedRequested(key, pressed, &handled);
     if (handled) {

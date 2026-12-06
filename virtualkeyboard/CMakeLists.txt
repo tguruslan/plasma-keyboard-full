@@ -143,6 +143,7 @@ ecm_target_qml_sources(keyboardvirtualkeyboardcomponents SOURCES
     components/KeyboardLayoutDefinition.qml
     components/KeyboardLayoutLoader.qml
     components/KeyboardLayout.qml
+    components/FullDesktopExtension.qml
     components/LanguagePopup.qml
     components/KeyboardRow.qml
     components/PreeditBubble.qml

@@ -74,6 +74,8 @@ public:
      */
     Q_INVOKABLE QUrl layoutUrl(const QString &layoutId) const;
 
+    Q_INVOKABLE bool usesFullDesktopExtension(const QString &layoutId) const;
+
 Q_SIGNALS:
     /**
      * Emitted when the installed layout IDs change.

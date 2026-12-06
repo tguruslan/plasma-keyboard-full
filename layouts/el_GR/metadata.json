@@ -44,6 +44,17 @@
                 "Name": "Ελληνικά"
             },
             {
+                "File": "Greek.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-greek",
+                "Name": "Ελληνικά (Full Desktop)"
+            },
+            {
                 "File": "Latin.qml",
                 "FormFactors": [
                     "phone",
@@ -52,6 +63,17 @@
                 ],
                 "Id": "mobile-latin",
                 "Name": "QWERTY (Λατινικά)"
+            },
+            {
+                "File": "Latin.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-latin",
+                "Name": "QWERTY (Λατινικά) (Full Desktop)"
             }
         ],
         "Locales": [

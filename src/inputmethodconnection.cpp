@@ -53,6 +53,10 @@ static uint keysymForQtKey(int key)
         return XKB_KEY_Return;
     case Qt::Key_Enter:
         return XKB_KEY_KP_Enter;
+    case Qt::Key_Escape:
+        return XKB_KEY_Escape;
+    case Qt::Key_Tab:
+        return XKB_KEY_Tab;
     case Qt::Key_Left:
         return XKB_KEY_Left;
     case Qt::Key_Right:
@@ -65,6 +69,10 @@ static uint keysymForQtKey(int key)
         return XKB_KEY_Home;
     case Qt::Key_End:
         return XKB_KEY_End;
+    case Qt::Key_PageUp:
+        return XKB_KEY_Page_Up;
+    case Qt::Key_PageDown:
+        return XKB_KEY_Page_Down;
     case Qt::Key_Space:
         return XKB_KEY_space;
     default:

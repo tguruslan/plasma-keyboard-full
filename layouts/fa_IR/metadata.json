@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-persian",
                 "Name": "فارسی"
+            },
+            {
+                "File": "Persian.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-persian",
+                "Name": "فارسی (Full Desktop)"
             }
         ],
         "Locales": [

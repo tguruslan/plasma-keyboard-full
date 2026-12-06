@@ -31,6 +31,16 @@
     "X-Plasma-Keyboard": {
         "KeyboardLayouts": [
             {
+                "File": "FullZhuyin.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "Id": "desktop-full-zhuyin",
+                "Name": "注音（全尺寸）"
+            },
+            {
                 "File": "Zhuyin.qml",
                 "FormFactors": [
                     "phone",
@@ -47,14 +57,6 @@
                 ],
                 "Id": "desktop-zhuyin",
                 "Name": "注音（電腦）"
-            },
-            {
-                "File": "FullZhuyin.qml",
-                "FormFactors": [
-                    "desktop"
-                ],
-                "Id": "desktop-full-zhuyin",
-                "Name": "注音（全尺寸）"
             }
         ],
         "Locales": [

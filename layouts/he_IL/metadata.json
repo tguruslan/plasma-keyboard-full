@@ -44,6 +44,17 @@
                 "Name": "עברית"
             },
             {
+                "File": "Hebrew.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-hebrew",
+                "Name": "עברית (Full Desktop)"
+            },
+            {
                 "File": "Latin.qml",
                 "FormFactors": [
                     "phone",
@@ -52,6 +63,17 @@
                 ],
                 "Id": "mobile-latin",
                 "Name": "QWERTY (לטינית)"
+            },
+            {
+                "File": "Latin.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-latin",
+                "Name": "QWERTY (לטינית) (Full Desktop)"
             }
         ],
         "Locales": [

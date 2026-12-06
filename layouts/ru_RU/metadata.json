@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-jcuken",
                 "Name": "ЙЦУКЕН"
+            },
+            {
+                "File": "Jcuken.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-jcuken",
+                "Name": "ЙЦУКЕН (Full Desktop)"
             }
         ],
         "Locales": [

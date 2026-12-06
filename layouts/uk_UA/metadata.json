@@ -40,6 +40,16 @@
                     "mediacenter",
                     "desktop"
                 ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-jcuken",
+                "Name": "ЙЦУКЕН (Повний Desktop)"
+            },
+            {
+                "File": "Jcuken.qml",
+                "FormFactors": [
+                    "handset",
+                    "tablet"
+                ],
                 "Id": "mobile-jcuken",
                 "Name": "ЙЦУКЕН"
             }

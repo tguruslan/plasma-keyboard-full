@@ -96,6 +96,12 @@ Item {
         BreezeConstants.scaleHint = panelScaleHint;
     }
 
+    function updateDesktopExtension() {
+        const enabled = layoutType === "main" && keyboardPackageResolver
+            && keyboardPackageResolver.usesFullDesktopExtension(layoutId);
+        desktopExtension.apply(layoutLoader.item, enabled);
+    }
+
     Binding {
         target: root.inputEngine
         property: "textComposer"
@@ -123,6 +129,14 @@ Item {
         keyboardStrip: candidateStrip
         languagePopup: root.languagePopup
     }
+
+    FullDesktopExtension {
+        id: desktopExtension
+        inputEngine: root.inputEngine
+    }
+
+    onLayoutIdChanged: Qt.callLater(root.updateDesktopExtension)
+    onLayoutTypeChanged: Qt.callLater(root.updateDesktopExtension)
 
     ColumnLayout {
         anchors {
@@ -155,7 +169,12 @@ Item {
         Item {
             id: keyboardArea
             Layout.preferredWidth: parent.width
-            Layout.maximumWidth: (layoutLoader.item && layoutLoader.item.maxWidthToHeightRatio !== -1) ? (layoutLoader.item.maxWidthToHeightRatio * height) : parent.width
+            Layout.maximumWidth: {
+                if (layoutLoader.item && layoutLoader.item.fullDesktopLayout) {
+                    return Math.min(parent.width, Screen.height * 16 / 9);
+                }
+                return (layoutLoader.item && layoutLoader.item.maxWidthToHeightRatio !== -1) ? (layoutLoader.item.maxWidthToHeightRatio * height) : parent.width;
+            }
             Layout.minimumHeight: root.__keyboardInputAreaHeight
             Layout.preferredHeight: root.__keyboardInputAreaHeight
             Layout.maximumHeight: root.__keyboardInputAreaHeight
@@ -180,6 +199,7 @@ Item {
                     if (item && item.packageId !== undefined) {
                         item.packageId = root.packageId;
                     }
+                    Qt.callLater(root.updateDesktopExtension);
                 }
 
                 onStatusChanged: {

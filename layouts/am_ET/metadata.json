@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-ethiopic",
                 "Name": "ፊደል"
+            },
+            {
+                "File": "Ethiopic.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-ethiopic",
+                "Name": "ፊደል (Full Desktop)"
             }
         ],
         "Locales": [

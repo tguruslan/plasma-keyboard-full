@@ -33,6 +33,9 @@ See the existing layouts there for examples on creating layout packages. They ar
 
 See the component library for making layouts for documentation at [virtualkeyboard/components](/virtualkeyboard/components).
 
+Full desktop layouts fill the screen width up to a 16:9 screen aspect ratio; on wider screens the key area remains centered. Their Fn key selects the function-key row locally instead of sending a physical Fn key.
+For four-row language layouts, including English and Ukrainian, a metadata entry with `FullDesktopExtension: true` reuses the existing layout and its text composer while adding desktop keys to its main page. The ordinary and full variants can be selected independently in keyboard settings.
+
 #### Text composers
 
 A default text composer is provided that emits keys directly to the input engine (see [directtextcomposer](virtualkeyboard/textcomposers/directtextcomposer.h)) which works for most languages.

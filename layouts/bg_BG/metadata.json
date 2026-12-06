@@ -44,6 +44,17 @@
                 "Name": "Фонетична"
             },
             {
+                "File": "Phonetic.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-bulgarian",
+                "Name": "Фонетична (Full Desktop)"
+            },
+            {
                 "File": "Latin.qml",
                 "FormFactors": [
                     "phone",
@@ -52,6 +63,17 @@
                 ],
                 "Id": "mobile-latin",
                 "Name": "QWERTY (латиница)"
+            },
+            {
+                "File": "Latin.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-latin",
+                "Name": "QWERTY (латиница) (Full Desktop)"
             }
         ],
         "Locales": [

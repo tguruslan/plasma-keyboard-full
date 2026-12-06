@@ -44,6 +44,18 @@
             <label>Whether holding a physical key shows diacritic options.</label>
             <default>true</default>
         </entry>
+        <entry key="showFunctionRow" type="Bool">
+            <label>Whether to show the top function row (Esc, F1-F12) in full desktop layouts.</label>
+            <default>true</default>
+        </entry>
+        <entry key="showArrowKeys" type="Bool">
+            <label>Whether to show navigation arrow keys in full desktop layouts.</label>
+            <default>true</default>
+        </entry>
+        <entry key="showModifierKeys" type="Bool">
+            <label>Whether to show modifier keys (Ctrl, Alt, Meta, Fn) in full desktop layouts.</label>
+            <default>true</default>
+        </entry>
         <entry key="diacriticsHoldThresholdMs" type="Int">
             <label>Delay (ms) before showing diacritics when holding a physical key.</label>
             <min>100</min>

@@ -104,6 +104,15 @@ QObject *VirtualKeyboardAttached::inputMethodConnection() const
     return attachedObjectProperty("inputMethodConnection");
 }
 
+void VirtualKeyboardAttached::stackBefore(QQuickItem *item, QQuickItem *sibling) const
+{
+    if (!item || !sibling || item->parentItem() != sibling->parentItem()) {
+        qWarning() << "Cannot reorder keyboard items with different parents";
+        return;
+    }
+    item->stackBefore(sibling);
+}
+
 VirtualKeyboardContext *VirtualKeyboardAttached::context() const
 {
     for (QObject *object = m_attachedObject; object; object = object->parent()) {

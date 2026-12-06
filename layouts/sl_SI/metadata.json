@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-qwertz",
                 "Name": "QWERTZ"
+            },
+            {
+                "File": "Qwertz.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-qwertz",
+                "Name": "QWERTZ (Full Desktop)"
             }
         ],
         "Locales": [

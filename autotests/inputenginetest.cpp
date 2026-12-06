@@ -9,6 +9,8 @@
 #include "directtextcomposer.h"
 #include "emojicontroller.h"
 #include "inputbackend.h"
+#include "keycodes.h"
+#include "vkbdwaylandinputbackend.h"
 
 #include <QLoggingCategory>
 #include <QSignalSpy>
@@ -282,6 +284,30 @@ private Q_SLOTS:
         backend->setInputMethodHintsState(Qt::ImhEmailCharactersOnly);
         controller.open();
         QVERIFY(!controller.active());
+    }
+
+    void fnIsLocalAndResetReleasesIt()
+    {
+        auto *backend = new VkbdWaylandInputBackend;
+        InputEngine engine(backend);
+        engine.setTextComposer(new DirectTextComposer);
+        QSignalSpy spy(backend, &VkbdWaylandInputBackend::keyPressedRequested);
+        QList<int> clicks;
+        connect(backend, &VkbdWaylandInputBackend::keyClickRequested, this, [&clicks](int key, bool *handled) {
+            clicks.append(key);
+            *handled = true;
+        });
+
+        QVERIFY(backend->sendKeyPressed(KeyCodes::KeyFn, true));
+        QCOMPARE(backend->pressedKeys(), QList<int>{KeyCodes::KeyFn});
+        QCOMPARE(spy.count(), 0);
+
+        QVERIFY(engine.sendTextComposerKey(Qt::Key_F1, QString()));
+        QCOMPARE(clicks, QList<int>{Qt::Key_F1});
+
+        backend->reset();
+        QVERIFY(backend->pressedKeys().isEmpty());
+        QCOMPARE(spy.count(), 0);
     }
 
     // Surrounding text

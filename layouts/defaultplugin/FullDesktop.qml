@@ -7,18 +7,20 @@ import QtQuick.Layouts
 import org.kde.plasma.keyboard
 import org.kde.plasma.keyboard.virtualkeyboard
 import org.kde.plasma.keyboard.virtualkeyboard.components
-
 KeyboardLayout {
     id: root
 
-    readonly property int rowCount: 5
-    readonly property int fullRowWeight: 1550
     readonly property bool fnActive: inputEngine && inputEngine.pressedKeys.indexOf(KeyCodes.KeyFn) !== -1
     property var inputModeKeyModes: []
     readonly property bool inputModeKeyVisible: inputModeKeyModes.length > 0
     property var keyTextMap: ({})
     property var shiftedKeyTextMap: ({})
     property bool sendShiftDirectKeyEvents: true
+
+    // Settings-driven visibility of extended desktop keys
+    readonly property bool settingsShowFunctionRow: PlasmaKeyboardSettings.showFunctionRow
+    readonly property bool settingsShowArrowKeys: PlasmaKeyboardSettings.showArrowKeys
+    readonly property bool settingsShowModifierKeys: PlasmaKeyboardSettings.showModifierKeys
     function keyText(text) {
         const shifted = inputEngine && inputEngine.uppercase;
         const map = shifted ? shiftedKeyTextMap : keyTextMap;
@@ -27,12 +29,13 @@ KeyboardLayout {
 
     // Make panel higher than normal to accomodate 5 rows instead of 4, and the top row is 75% of a typical row height
     panelHeightFactor: 1.1875
-
-    // Keep normal key slots square: 15.5 key-width units across / 5 key-height units tall
-    maxWidthToHeightRatio: (fullRowWeight / defaultKeyWeight) / rowCount
+    fullDesktopLayout: true
 
     KeyboardRow {
         heightWeight: defaultRowHeightWeight * 0.75
+        // Hide the entire Fn row if the user disabled it in settings
+        visible: root.settingsShowFunctionRow
+        height: visible ? implicitHeight : 0
 
         KeysymKey { key: Qt.Key_Escape; displayText: "Esc" }
         Key { key: Qt.Key_QuoteLeft; text: "`"; alternativeKeys: "`~"; smallText: "~" }
@@ -142,10 +145,12 @@ KeyboardLayout {
     }
 
     KeyboardRow {
-        KeysymKey {
-            key: Qt.Key_CapsLock
+        ActionKey {
             displayText: "Caps"
             weight: root.defaultKeyWeight * 1.75
+            functionKey: true
+            secondaryStyle: true
+            noModifier: true
             highlighted: inputEngine && inputEngine.capsLockActive
             onClicked: {
                 if (!inputEngine) {
@@ -181,15 +186,15 @@ KeyboardLayout {
         Key { key: Qt.Key_Comma; text: root.keyText(","); alternativeKeys: ",<"; smallText: "<" }
         Key { key: Qt.Key_Period; text: root.keyText("."); alternativeKeys: ".>"; smallText: ">" }
         Key { key: Qt.Key_Slash; text: root.keyText("/"); alternativeKeys: "/?"; smallText: "?" }
-        KeysymKey { key: Qt.Key_Up; iconName: "go-up-symbolic"; displayText: ""; repeat: true }
+        KeysymKey { key: Qt.Key_Up; iconName: "go-up-symbolic"; displayText: ""; repeat: true; visible: root.settingsShowArrowKeys; width: visible ? implicitWidth : 0 }
         ShiftKey { weight: root.defaultKeyWeight * 2; sendDirectKeyEvents: root.sendShiftDirectKeyEvents }
     }
 
     KeyboardRow {
-        KeysymKey { key: Qt.Key_Control; displayText: "Ctrl"; sticky: true }
-        KeysymKey { key: KeyCodes.KeyFn; displayText: "Fn"; sticky: true }
-        KeysymKey { key: Qt.Key_Meta; iconName: "start-here-symbolic"; displayText: ""; sticky: true }
-        KeysymKey { key: Qt.Key_Alt; displayText: "Alt"; sticky: true }
+        KeysymKey { key: Qt.Key_Control; displayText: "Ctrl"; sticky: true; visible: root.settingsShowModifierKeys; width: visible ? implicitWidth : 0 }
+        KeysymKey { key: KeyCodes.KeyFn; displayText: "Fn"; sticky: true; visible: root.settingsShowModifierKeys && root.settingsShowFunctionRow; width: visible ? implicitWidth : 0 }
+        KeysymKey { key: Qt.Key_Meta; iconName: "start-here-symbolic"; displayText: ""; sticky: true; visible: root.settingsShowModifierKeys; width: visible ? implicitWidth : 0 }
+        KeysymKey { key: Qt.Key_Alt; displayText: "Alt"; sticky: true; visible: root.settingsShowModifierKeys; width: visible ? implicitWidth : 0 }
         InputModeKey {
             visible: root.inputModeKeyVisible
             height: visible ? implicitHeight : 0
@@ -197,9 +202,9 @@ KeyboardLayout {
             modes: root.inputModeKeyModes
         }
         SpaceKey { weight: root.defaultKeyWeight * (root.inputModeKeyVisible ? 6.5 : 7.5) }
-        KeysymKey { key: Qt.Key_Left; iconName: "go-previous-symbolic"; displayText: ""; repeat: true }
-        KeysymKey { key: Qt.Key_Down; iconName: "go-down-symbolic"; displayText: ""; repeat: true }
-        KeysymKey { key: Qt.Key_Right; iconName: "go-next-symbolic"; displayText: ""; repeat: true }
+        KeysymKey { key: Qt.Key_Left;  iconName: "go-previous-symbolic"; displayText: ""; repeat: true; visible: root.settingsShowArrowKeys; width: visible ? implicitWidth : 0 }
+        KeysymKey { key: Qt.Key_Down;  iconName: "go-down-symbolic";     displayText: ""; repeat: true; visible: root.settingsShowArrowKeys; width: visible ? implicitWidth : 0 }
+        KeysymKey { key: Qt.Key_Right; iconName: "go-next-symbolic";     displayText: ""; repeat: true; visible: root.settingsShowArrowKeys; width: visible ? implicitWidth : 0 }
         ChangeLanguageKey { weight: root.defaultKeyWeight / 2 }
         HideKeyboardKey { weight: root.defaultKeyWeight / 2 }
     }

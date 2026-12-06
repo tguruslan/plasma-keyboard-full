@@ -28,6 +28,11 @@ ColumnLayout {
     property real maxWidthToHeightRatio: -1
 
     /**
+     * Full desktop layouts fill standard-width screens, but not ultrawide screens.
+     */
+    property bool fullDesktopLayout: false
+
+    /**
      * Multiplier for the keyboard panel height. Use this for layouts with extra rows.
      */
     property real panelHeightFactor: 1

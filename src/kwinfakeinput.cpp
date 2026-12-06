@@ -114,9 +114,8 @@ static const QHash<int, int> QT_KEY_TO_LINUX = {
 
 // List of keys to forward through kwin-fake-input rather than input-method-v1
 static const QSet<int> DIRECT_FAKE_INPUT_KEYS = {
-    Qt::Key_Meta, Qt::Key_Alt,  Qt::Key_Control, Qt::Key_Shift, KeyCodes::KeyFn, Qt::Key_CapsLock, Qt::Key_Tab, Qt::Key_Escape, Qt::Key_Left, Qt::Key_Right,
-    Qt::Key_Up,   Qt::Key_Down, Qt::Key_Home,    Qt::Key_End,   Qt::Key_PageUp,  Qt::Key_PageDown, Qt::Key_F1,  Qt::Key_F2,     Qt::Key_F3,   Qt::Key_F4,
-    Qt::Key_F5,   Qt::Key_F6,   Qt::Key_F7,      Qt::Key_F8,    Qt::Key_F9,      Qt::Key_F10,      Qt::Key_F11, Qt::Key_F12,
+    Qt::Key_Meta, Qt::Key_Alt, Qt::Key_Control, Qt::Key_Shift, KeyCodes::KeyFn, Qt::Key_CapsLock, Qt::Key_F1, Qt::Key_F2, Qt::Key_F3, Qt::Key_F4,
+    Qt::Key_F5, Qt::Key_F6, Qt::Key_F7, Qt::Key_F8, Qt::Key_F9, Qt::Key_F10, Qt::Key_F11, Qt::Key_F12,
 };
 
 // List of keys that are modifiers (and keys entered after are captured as well, even if not in DIRECT_FAKE_INPUT_KEYS)

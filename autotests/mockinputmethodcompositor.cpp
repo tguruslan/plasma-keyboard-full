@@ -210,6 +210,7 @@ public:
 Q_SIGNALS:
     void keyboardGrabbed();
     void commitStringChanged(const QString &commitString);
+    void preeditStringChanged(const QString &preeditString);
     void keysymReceived(uint32_t sym, uint32_t state);
     void keyReceived(uint32_t key, uint32_t state);
 
@@ -230,6 +231,7 @@ protected:
     {
         Q_UNUSED(resource);
         qInfo().noquote() << "preedit_string" << serial << text << commit;
+        Q_EMIT preeditStringChanged(text);
     }
 
     void zwp_input_method_context_v1_delete_surrounding_text(Resource *resource, int32_t index, uint32_t length) override
@@ -539,8 +541,17 @@ private Q_SLOTS:
         {
             KConfig cfg(QStringLiteral("plasmakeyboardrc"));
             KConfigGroup grp(&cfg, QStringLiteral("General"));
-            grp.writeEntry(QStringLiteral("enabledKeyboardLayoutIds"), QStringLiteral("org.kde.plasma.keyboard.en/mobile-qwerty"));
+            const QString extendedLayout = qEnvironmentVariable("PLASMA_KEYBOARD_TEST_EXTENSION_LAYOUT");
+            grp.writeEntry(QStringLiteral("enabledKeyboardLayoutIds"),
+                           !extendedLayout.isEmpty() ? QStringLiteral("org.kde.plasma.keyboard.") + extendedLayout
+                               : qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_UKRAINIAN") ? QStringLiteral("org.kde.plasma.keyboard.uk_UA/desktop-full-jcuken")
+                               : qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_FULL_LAYOUT")
+                                   ? QStringLiteral("org.kde.plasma.keyboard.en/desktop-full-qwerty")
+                                   : QStringLiteral("org.kde.plasma.keyboard.en/mobile-qwerty"));
             grp.writeEntry(QStringLiteral("keyboardNavigationEnabled"), true);
+            if (qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_FULL_LAYOUT")) {
+                grp.writeEntry(QStringLiteral("autoCapitalizationEnabled"), false);
+            }
             // Set the long press threshold to max to avoid potential flakiness in CI where timing can be unpredictable.
             grp.writeEntry(QStringLiteral("diacriticsHoldThresholdMs"), 1500);
         }
@@ -555,15 +566,18 @@ private Q_SLOTS:
         m_seat = m_compositor->defaultSeat();
         QVERIFY(m_seat);
 
+        const QSize outputSize = qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_ULTRAWIDE") ? QSize(2560, 1080)
+            : qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_FULL_LAYOUT")                 ? QSize(1920, 1080)
+                                                                                            : QSize(1280, 720);
         m_outputWindow = std::make_unique<QWindow>();
-        m_outputWindow->setGeometry(0, 0, 1280, 720);
+        m_outputWindow->setGeometry(QRect(QPoint(0, 0), outputSize));
         m_outputWindow->setTitle(u"Mock Compositor Output"_s);
         m_outputWindow->setVisible(false);
 
         m_output = std::make_unique<QWaylandOutput>(m_compositor.get(), m_outputWindow.get());
         m_output->setManufacturer(u"Mock"_s);
         m_output->setModel(u"InputMethod"_s);
-        m_output->addMode(QWaylandOutputMode(QSize(1280, 720), 60000), true);
+        m_output->addMode(QWaylandOutputMode(outputSize, 60000), true);
         m_output->setCurrentMode(m_output->modes().first());
         m_compositor->setDefaultOutput(m_output.get());
 
@@ -589,6 +603,18 @@ private Q_SLOTS:
                        << "exitCode:" << m_child->exitCode();
         });
         auto env = QProcessEnvironment::systemEnvironment();
+        {
+            const QString dataDir = m_home.path() + u"/data"_s;
+            const QString packagesDir = dataDir + u"/plasma/keyboard/keyboardpackages"_s;
+            QVERIFY(QDir().mkpath(packagesDir));
+            const QString extendedLayout = qEnvironmentVariable("PLASMA_KEYBOARD_TEST_EXTENSION_LAYOUT");
+            const bool ukrainian = qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_UKRAINIAN");
+            const QString locale = !extendedLayout.isEmpty() ? extendedLayout.section(u'/', 0, 0) : (ukrainian ? u"uk_UA"_s : u"en"_s);
+            const QString source = QStringLiteral(PLASMA_KEYBOARD_LAYOUT_PATH) + u'/' + locale;
+            const QString package = u"/org.kde.plasma.keyboard."_s + locale;
+            QVERIFY(QFile::link(source, packagesDir + package));
+            env.insert(u"XDG_DATA_HOME"_s, dataDir);
+        }
         env.insert(u"WAYLAND_DISPLAY"_s, m_socketPath);
         env.insert(u"QT_QUICK_BACKEND"_s, u"software"_s); // Without this plasma-keyboard explodes on alpine for some reason
         m_child->setProcessEnvironment(env);
@@ -745,6 +771,165 @@ private Q_SLOTS:
         QVERIFY(commitStringSpy.count() || commitStringSpy.wait());
         QCOMPARE(commitStringSpy.count(), 1);
         QCOMPARE(commitStringSpy.first().first().toString(), QStringLiteral("q"));
+    }
+
+    void testFullDesktopKeys()
+    {
+        if (!qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_FULL_LAYOUT")) {
+            QSKIP("Run separately with the full desktop layout");
+        }
+
+        QTRY_VERIFY_WITH_TIMEOUT(!inputPanelSurfaceSize().isEmpty(), 5000);
+        const QSize size = inputPanelSurfaceSize();
+        const qreal height = std::max(size.height() * 0.3, 150.0) * 1.1875;
+        const qreal keyboardWidth = std::min(qreal(size.width()), size.height() * 16.0 / 9);
+        const qreal left = (size.width() - keyboardWidth) / 2;
+        const qreal top = size.height() - height;
+        QSignalSpy spy(m_inputMethod->context(), &InputMethodContext::keysymReceived);
+
+        if (left > 0) {
+            tapInputPanel(QPointF(left / 2, top + height * 0.375 / 4.75));
+            QCOMPARE(spy.size(), 0);
+        }
+        tapInputPanel(QPointF(left + keyboardWidth * 0.5 / 14.5, top + height * 0.375 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 0.75 / 12.5, top + height * 1.25 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 12.0 / 12.5, top + height * 1.25 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 10.5 / 11, top + height * 3.25 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 14.5 / 17, top + height * 4.25 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 15.5 / 17, top + height * 4.25 / 4.75));
+        tapInputPanel(QPointF(left + keyboardWidth * 16.5 / 17, top + height * 4.25 / 4.75));
+
+        QTRY_COMPARE(spy.size(), 14);
+        const QList<uint> expected = {XKB_KEY_Escape, XKB_KEY_Tab, XKB_KEY_Delete, XKB_KEY_Up, XKB_KEY_Left, XKB_KEY_Down, XKB_KEY_Right};
+        for (int i = 0; i < expected.size(); ++i) {
+            QCOMPARE(spy.at(i * 2).at(0).toUInt(), expected.at(i));
+            QCOMPARE(spy.at(i * 2).at(1).toUInt(), uint(WL_KEYBOARD_KEY_STATE_PRESSED));
+            QCOMPARE(spy.at(i * 2 + 1).at(0).toUInt(), expected.at(i));
+            QCOMPARE(spy.at(i * 2 + 1).at(1).toUInt(), uint(WL_KEYBOARD_KEY_STATE_RELEASED));
+        }
+
+        QSignalSpy commits(m_inputMethod->context(), &InputMethodContext::commitStringChanged);
+        const QPointF caps(left + keyboardWidth * 0.75 / 11.5, top + height * 2.25 / 4.75);
+        const QPointF q(left + keyboardWidth * 2.0 / 12.5, top + height * 1.25 / 4.75);
+        tapInputPanel(caps);
+        tapInputPanel(q);
+        tapInputPanel(caps);
+        tapInputPanel(q);
+        QTRY_COMPARE(commits.size(), 2);
+        QCOMPARE(commits.at(0).at(0).toString(), QStringLiteral("Q"));
+        QCOMPARE(commits.at(1).at(0).toString(), QStringLiteral("q"));
+    }
+
+    void testFullUkrainianKeys()
+    {
+        if (!qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_UKRAINIAN")) {
+            QSKIP("Run separately with the full Ukrainian layout");
+        }
+
+        QTRY_VERIFY_WITH_TIMEOUT(!inputPanelSurfaceSize().isEmpty(), 5000);
+        const QSize size = inputPanelSurfaceSize();
+        const qreal height = std::max(size.height() * 0.3, 150.0) * 1.1875;
+        const qreal top = size.height() - height;
+        const qreal unit = size.width() / 14.5;
+        QSignalSpy commits(m_inputMethod->context(), &InputMethodContext::commitStringChanged);
+
+        tapInputPanel(QPointF(unit * 1.5, top + height * 0.375 / 4.75));
+        tapInputPanel(QPointF(unit * 2.0, top + height * 1.25 / 4.75));
+        QTRY_COMPARE(commits.size(), 2);
+        QCOMPARE(commits.at(0).at(0).toString(), QStringLiteral("1"));
+        QCOMPARE(commits.at(1).at(0).toString(), QStringLiteral("й"));
+
+        const QPointF caps(size.width() * 0.75 / 13.5, top + height * 2.25 / 4.75);
+        const QPointF letter(unit * 2.0, top + height * 1.25 / 4.75);
+        tapInputPanel(caps);
+        tapInputPanel(letter);
+        tapInputPanel(caps);
+        QTRY_COMPARE(commits.size(), 3);
+        QCOMPARE(commits.at(2).at(0).toString(), QStringLiteral("Й"));
+
+        QSignalSpy keys(m_inputMethod->context(), &InputMethodContext::keysymReceived);
+        tapInputPanel(QPointF(size.width() * 16.5 / 19, top + height * 4.25 / 4.75));
+        QTRY_COMPARE(keys.size(), 2);
+        QCOMPARE(keys.at(0).at(0).toUInt(), uint(XKB_KEY_Left));
+
+        tapInputPanel(QPointF(size.width() * 4.75 / 19, top + height * 4.25 / 4.75));
+        QTest::qWait(150);
+        tapInputPanel(QPointF(size.width() * 0.75 / 10, size.height() - height / 1.1875 / 8));
+        QTest::qWait(150);
+        tapInputPanel(letter);
+        QTRY_COMPARE(commits.size(), 4);
+        QCOMPARE(commits.at(3).at(0).toString(), QStringLiteral("й"));
+    }
+
+    void testExtendedLayout()
+    {
+        if (!qEnvironmentVariableIsSet("PLASMA_KEYBOARD_TEST_EXTENSION_LAYOUT")) {
+            QSKIP("Run separately with a full desktop extension");
+        }
+
+        QTRY_VERIFY_WITH_TIMEOUT(!inputPanelSurfaceSize().isEmpty(), 5000);
+        const QSize size = inputPanelSurfaceSize();
+        const qreal height = std::max(size.height() * 0.3, 150.0) * 1.1875;
+        const qreal top = size.height() - height;
+        QSignalSpy spy(m_inputMethod->context(), &InputMethodContext::keysymReceived);
+        tapInputPanel(QPointF(size.width() / 30.0, top + height * 0.375 / 4.75));
+        tapInputPanel(QPointF(size.width() / 30.0, top + height * 1.25 / 4.75));
+        QTRY_COMPARE(spy.size(), 4);
+        QCOMPARE(spy.at(0).at(0).toUInt(), uint(XKB_KEY_Escape));
+        QCOMPARE(spy.at(2).at(0).toUInt(), uint(XKB_KEY_Tab));
+    }
+
+    void testExtendedLatinInputAndModeSwitching()
+    {
+        const QString layout = qEnvironmentVariable("PLASMA_KEYBOARD_TEST_EXTENSION_LAYOUT");
+        const bool french = layout == u"fr_FR/desktop-full-azerty"_s;
+        if (!french && layout != u"en/desktop-full-qwerty"_s) {
+            QSKIP("Run separately with the full French or English layout");
+        }
+
+        QTRY_VERIFY_WITH_TIMEOUT(!inputPanelSurfaceSize().isEmpty(), 5000);
+        const QSize size = inputPanelSurfaceSize();
+        const qreal baseHeight = std::max(size.height() * 0.3, 150.0);
+        const qreal fullHeight = baseHeight * 1.1875;
+        const qreal top = size.height() - fullHeight;
+        QSignalSpy commits(m_inputMethod->context(), &InputMethodContext::commitStringChanged);
+        QSignalSpy keys(m_inputMethod->context(), &InputMethodContext::keysymReceived);
+
+        tapInputPanel(QPointF(size.width() * 1.5 / 14.5, top + fullHeight * 0.375 / 4.75));
+        tapInputPanel(QPointF(size.width() * 2.0 / 12.5, top + fullHeight * 1.25 / 4.75));
+        QTRY_COMPARE(commits.size(), 2);
+        QCOMPARE(commits.at(0).at(0).toString(), u"1"_s);
+        QCOMPARE(commits.at(1).at(0).toString(), french ? u"a"_s : u"q"_s);
+
+        tapInputPanel(QPointF(size.width() * 14.5 / 17, top + fullHeight * 4.25 / 4.75));
+        QTRY_COMPARE(keys.size(), 2);
+        QCOMPARE(keys.at(0).at(0).toUInt(), uint(XKB_KEY_Left));
+
+        for (int i = 0; i < 2; ++i) {
+            tapInputPanel(QPointF(size.width() * 4.75 / 17, top + fullHeight * 4.25 / 4.75));
+            QTest::qWait(150);
+            tapInputPanel(QPointF(size.width() * 0.75 / 10, size.height() - baseHeight / 8));
+            QTest::qWait(150);
+            tapInputPanel(QPointF(size.width() / 30.0, top + fullHeight * 0.375 / 4.75));
+            QTRY_COMPARE(keys.size(), 4 + i * 2);
+            QCOMPARE(keys.at(2 + i * 2).at(0).toUInt(), uint(XKB_KEY_Escape));
+        }
+    }
+
+    void testExtendedAmharicComposer()
+    {
+        if (qEnvironmentVariable("PLASMA_KEYBOARD_TEST_EXTENSION_LAYOUT") != u"am_ET/desktop-full-ethiopic"_s) {
+            QSKIP("Run separately with the full Amharic layout");
+        }
+
+        QTRY_VERIFY_WITH_TIMEOUT(!inputPanelSurfaceSize().isEmpty(), 5000);
+        const QSize size = inputPanelSurfaceSize();
+        const qreal height = std::max(size.height() * 0.3, 150.0) * 1.1875;
+        const qreal top = size.height() - height;
+        QSignalSpy preedits(m_inputMethod->context(), &InputMethodContext::preeditStringChanged);
+        tapInputPanel(QPointF(size.width() * 2.0 / 14.5, top + height * 1.25 / 4.75));
+        QTRY_VERIFY(!preedits.isEmpty());
+        QCOMPARE(preedits.last().at(0).toString(), u"ሀ"_s);
     }
 
     // Verify navigation consumes its keys and Escape restores forwarding

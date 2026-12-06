@@ -42,6 +42,17 @@
                 ],
                 "Id": "mobile-arabic",
                 "Name": "العربية"
+            },
+            {
+                "File": "Arabic.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-arabic",
+                "Name": "العربية (Full Desktop)"
             }
         ],
         "Locales": [

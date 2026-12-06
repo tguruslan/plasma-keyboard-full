@@ -40,6 +40,17 @@
                     "mediacenter",
                     "desktop"
                 ],
+                "FullDesktopExtension": true,
+                "Id": "desktop-full-qwerty",
+                "Name": "QWERTY (Full Desktop)"
+            },
+            {
+                "File": "MobileQwerty.qml",
+                "FormFactors": [
+                    "phone",
+                    "mediacenter",
+                    "desktop"
+                ],
                 "Id": "mobile-qwerty",
                 "Name": "QWERTY"
             },
@@ -50,14 +61,6 @@
                 ],
                 "Id": "desktop-qwerty",
                 "Name": "QWERTY (Desktop)"
-            },
-            {
-                "File": "FullQwerty.qml",
-                "FormFactors": [
-                    "desktop"
-                ],
-                "Id": "desktop-full-qwerty",
-                "Name": "QWERTY (Full Desktop)"
             },
             {
                 "File": "MobileDvorak.qml",
