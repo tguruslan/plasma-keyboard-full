@@ -58,6 +58,18 @@ KWin by default only shows the keyboard when a text field is interacted with by 
 * libpinyin - Pinyin support
 * libchewing - Zhuyin support
 
+#### SteamOS binary releases
+
+Pushing a `v*` tag builds the tagged commit and KEmoji for x86_64 SteamOS
+3.9.5, then creates a GitHub release containing both packages and SHA-256
+checksums. The build uses a pinned SteamOS image and checks the Qt, KDE
+Frameworks and Plasma versions; the packages are not intended for other
+SteamOS or Arch versions without compatibility testing.
+
+The AUR hosts package recipes, not binaries. A separate `-bin` recipe must
+point to the release assets and include their checksums; update it for each
+release. Both packages must be built for the target system.
+
 # Development
 
 Recommended methods for development are to either use
